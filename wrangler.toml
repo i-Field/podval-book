@@ -1,0 +1,12 @@
+name = "podval-book"
+main = "cloudflare-worker/worker.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/health", "/create-invoice", "/webhook", "/setup-webhook"]
+
+[vars]
+ALLOWED_ORIGIN = "https://podval-book.qx420.workers.dev,https://i-field.github.io"
+BTC_ADDRESS = "bc1qq2qqt3yx62w6fhu8wskxmdy33pkuvw0uc0nxgv"

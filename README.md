@@ -19,28 +19,23 @@
 
 В `vite.config.ts` уже стоит `base: './'`, а все иллюстрации импортируются как модули.
 
-## Донаты в Telegram Stars (Cloudflare Worker + Бот)
+## Донаты в Telegram Stars и Bitcoin (единый Cloudflare Worker)
 
-В папке [`cloudflare-worker/`](cloudflare-worker/) лежит готовый бесплатный обработчик для приёма **Telegram Stars (`XTR`)** без своего сервера:
+Корневой файл [`wrangler.toml`](wrangler.toml) объединяет **сайт книги** (`./dist`) и **серверную часть бота** (`cloudflare-worker/worker.js`) на одном адресе `https://podval-book.qx420.workers.dev/`.
 
-1. Создайте бота в **@BotFather** (`/newbot`) и сохраните `BOT_TOKEN`.
-2. Установите Cloudflare Wrangler и задеплойте воркер:
-   ```bash
-   cd cloudflare-worker
-   npx wrangler login
-   npx wrangler secret put BOT_TOKEN
-   npx wrangler secret put WEBHOOK_SECRET   # любая длинная случайная строка
-   npx wrangler deploy
-   ```
-3. Привяжите вебхук к боту (подставьте ваш токен, URL воркера и `WEBHOOK_SECRET`):
-   ```bash
-   curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
-     -H "Content-Type: application/json" \
-     -d '{"url":"https://<YOUR_WORKER>.workers.dev/webhook","secret_token":"<WEBHOOK_SECRET>"}'
-   ```
-4. Вставьте URL воркера в `starsWorkerUrl` в файле [`src/config/support.ts`](src/config/support.ts) (и при желании прямую ссылку на бота в `telegramStarsUrl`).
+В Cloudflare (**Settings → Variables and Secrets**) добавьте всего **2 секрета**:
+- `BOT_TOKEN` (**Secret**) — токен бота от **@BotFather**
+- `ADMIN_TELEGRAM_ID` (**Secret**) — ваш числовой Telegram ID (узнать у **@userinfobot**)
 
-После этого на обложке и в конце книги автоматически появятся кнопки **10 / 25 / 50 / 100 ★**, которые создают официальный счёт Telegram Stars прямо из браузера, а сам бот принимает `/start` и `/donate`.
+(`ALLOWED_ORIGIN` и `BTC_ADDRESS` уже прописаны в `wrangler.toml`.)
+
+Секрет вебхука вычисляется автоматически через **HMAC-SHA256(BOT_TOKEN, ADMIN_TELEGRAM_ID)** — ничего вручную придумывать и вводить токен в браузере не нужно.
+
+После деплоя просто один раз откройте в браузере:
+```
+https://podval-book.qx420.workers.dev/setup-webhook
+```
+Воркер сам безопасно привяжет вебхук, пришлёт вам подтверждение в Telegram и начнёт присылать уведомления о каждом новом донате в Stars.
 
 ## Локальный запуск
 

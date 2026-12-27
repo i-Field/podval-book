@@ -3,4 +3,5 @@ main = "worker.js"
 compatibility_date = "2026-01-01"
 
 [vars]
-ALLOWED_ORIGIN = "https://i-field.github.io"
+ALLOWED_ORIGIN = "https://podval-book.qx420.workers.dev,https://i-field.github.io"
+BTC_ADDRESS = "bc1qq2qqt3yx62w6fhu8wskxmdy33pkuvw0uc0nxgv"

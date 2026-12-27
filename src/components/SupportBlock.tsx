@@ -19,7 +19,7 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
     if (!SUPPORT_CONFIG.bitcoinAddress) return;
     navigator.clipboard?.writeText(SUPPORT_CONFIG.bitcoinAddress).catch(() => {});
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    window.setTimeout(() => setCopied(false), 2200);
   };
 
   const handleCreateStarsInvoice = async () => {
@@ -54,7 +54,7 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
       className={compact ? 'mt-16 border-t pt-10' : 'mt-20 border-t pt-12'}
       style={{ borderColor: 'var(--hairline)' }}
     >
-      <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-start">
         <div className="max-w-lg">
           <p
             className="text-xs tracking-wide"
@@ -72,8 +72,8 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
             className="mt-2 text-sm leading-relaxed"
             style={{ color: 'var(--ink-muted)' }}
           >
-            Самая простая благодарность — звезда на GitHub. Это помогает книге
-            находить новых читателей без рекламы и лишних посредников.
+            Можно поставить звезду на GitHub, отправить Telegram Stars или
+            пополнить холодный кошелёк автора напрямую — как в самой книге.
           </p>
         </div>
 
@@ -111,31 +111,6 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
                 <span>Telegram Stars</span>
                 <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
               </a>
-            )}
-
-            {SUPPORT_CONFIG.bitcoinAddress && (
-              <button
-                type="button"
-                onClick={handleCopyBtc}
-                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b pb-1 text-xs transition-opacity hover:opacity-75 cursor-pointer"
-                style={{
-                  borderColor: 'var(--hairline)',
-                  color: 'var(--ink-muted)',
-                  fontFamily: 'var(--font-mono)'
-                }}
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>BTC скопирован</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Поддержать в BTC</span>
-                  </>
-                )}
-              </button>
             )}
           </div>
 
@@ -221,6 +196,71 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
           )}
         </div>
       </div>
+
+      {/* Direct Bitcoin Cold Wallet Strip */}
+      {SUPPORT_CONFIG.bitcoinAddress && (
+        <div
+          className="mt-8 flex flex-col justify-between gap-4 rounded-sm border p-5 sm:flex-row sm:items-center"
+          style={{
+            borderColor: 'var(--hairline)',
+            backgroundColor: 'var(--surface)'
+          }}
+        >
+          <div className="min-w-0">
+            <p
+              className="text-xs tracking-wide"
+              style={{ color: 'var(--ink-subtle)', fontFamily: 'var(--font-mono)' }}
+            >
+              Прямой перевод · Сеть Bitcoin (BTC)
+            </p>
+            <p
+              className="mt-1.5 break-all text-xs sm:text-sm"
+              style={{ color: 'var(--ink)', fontFamily: 'var(--font-mono)' }}
+            >
+              {SUPPORT_CONFIG.bitcoinAddress}
+            </p>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopyBtc}
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80 cursor-pointer"
+              style={{
+                borderColor: 'var(--hairline)',
+                backgroundColor: 'var(--canvas)',
+                color: 'var(--ink)',
+                fontFamily: 'var(--font-mono)'
+              }}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+                  <span>Скопировано</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Скопировать адрес</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={`bitcoin:${SUPPORT_CONFIG.bitcoinAddress}`}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b pb-1 text-xs transition-opacity hover:opacity-75"
+              style={{
+                borderColor: 'var(--accent)',
+                color: 'var(--accent)',
+                fontFamily: 'var(--font-mono)'
+              }}
+            >
+              <span>Открыть кошелёк</span>
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

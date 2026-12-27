@@ -5,11 +5,9 @@ export const SUPPORT_CONFIG = {
   githubRepoUrl: 'https://github.com/i-field/podval-book',
 
   /**
-   * URL вашего Cloudflare Worker (из папки cloudflare-worker/) для прямой
-   * оплаты Telegram Stars с сайта, например:
-   * 'https://podval-stars-worker.<subdomain>.workers.dev'
+   * URL вашего Cloudflare Worker для прямой оплаты Telegram Stars с сайта.
    */
-  starsWorkerUrl: '',
+  starsWorkerUrl: 'https://podval-book.qx420.workers.dev',
 
   /**
    * Либо простая прямая ссылка на Telegram-бота / Tribute / пост с реакциями-звёздами:
@@ -18,7 +16,7 @@ export const SUPPORT_CONFIG = {
   telegramStarsUrl: '',
 
   /**
-   * Опциональный адрес холодного кошелька (BTC) в духе книги.
+   * Адрес холодного кошелька (BTC) для прямых переводов в духе книги.
    */
-  bitcoinAddress: ''
+  bitcoinAddress: 'bc1qq2qqt3yx62w6fhu8wskxmdy33pkuvw0uc0nxgv'
 };
