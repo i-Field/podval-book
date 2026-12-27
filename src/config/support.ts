@@ -5,15 +5,20 @@ export const SUPPORT_CONFIG = {
   githubRepoUrl: 'https://github.com/i-field/podval-book',
 
   /**
-   * Ссылка для доната в Telegram Stars (например, ссылка на бота с оплатой
-   * в звёздах, пост канала с реакциями-звёздами или Tribute: https://t.me/...).
-   * Пока пусто — кнопка скрыта. Как только вставите ссылку, кнопка появится автоматически.
+   * URL вашего Cloudflare Worker (из папки cloudflare-worker/) для прямой
+   * оплаты Telegram Stars с сайта, например:
+   * 'https://podval-stars-worker.<subdomain>.workers.dev'
+   */
+  starsWorkerUrl: '',
+
+  /**
+   * Либо простая прямая ссылка на Telegram-бота / Tribute / пост с реакциями-звёздами:
+   * например, 'https://t.me/your_podval_bot?start=donate'
    */
   telegramStarsUrl: '',
 
   /**
    * Опциональный адрес холодного кошелька (BTC) в духе книги.
-   * Пока пусто — блок не отображается.
    */
   bitcoinAddress: ''
 };

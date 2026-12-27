@@ -6,8 +6,14 @@ interface SupportBlockProps {
   compact?: boolean;
 }
 
+const STAR_PRESETS = [10, 25, 50, 100];
+
 export function SupportBlock({ compact = false }: SupportBlockProps) {
   const [copied, setCopied] = useState(false);
+  const [selectedStars, setSelectedStars] = useState<number>(25);
+  const [isCreatingInvoice, setIsCreatingInvoice] = useState(false);
+  const [invoiceError, setInvoiceError] = useState<string | null>(null);
+  const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
 
   const handleCopyBtc = () => {
     if (!SUPPORT_CONFIG.bitcoinAddress) return;
@@ -16,12 +22,39 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
     window.setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleCreateStarsInvoice = async () => {
+    if (!SUPPORT_CONFIG.starsWorkerUrl) return;
+    setIsCreatingInvoice(true);
+    setInvoiceError(null);
+    setInvoiceUrl(null);
+
+    try {
+      const endpoint = `${SUPPORT_CONFIG.starsWorkerUrl.replace(/\/$/, '')}/create-invoice`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: selectedStars }),
+      });
+      const data = (await res.json()) as { invoiceUrl?: string; error?: string };
+      if (!res.ok || !data.invoiceUrl) {
+        throw new Error(data.error || 'Не удалось создать счёт.');
+      }
+      setInvoiceUrl(data.invoiceUrl);
+    } catch (err) {
+      setInvoiceError(
+        err instanceof Error ? err.message : 'Ошибка соединения с сервером оплаты.'
+      );
+    } finally {
+      setIsCreatingInvoice(false);
+    }
+  };
+
   return (
     <section
       className={compact ? 'mt-16 border-t pt-10' : 'mt-20 border-t pt-12'}
       style={{ borderColor: 'var(--hairline)' }}
     >
-      <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
         <div className="max-w-lg">
           <p
             className="text-xs tracking-wide"
@@ -44,64 +77,147 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
-          <a
-            href={SUPPORT_CONFIG.githubRepoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm px-5 py-2.5 text-xs font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              backgroundColor: 'var(--ink)',
-              color: 'var(--canvas)',
-              fontFamily: 'var(--font-mono)'
-            }}
-          >
-            <Star className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Поставить звезду на GitHub</span>
-            <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
-          </a>
-
-          {SUPPORT_CONFIG.telegramStarsUrl && (
+        <div className="flex flex-col gap-4 lg:items-end">
+          <div className="flex flex-wrap items-center gap-4">
             <a
-              href={SUPPORT_CONFIG.telegramStarsUrl}
+              href={SUPPORT_CONFIG.githubRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border px-5 py-2.5 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm px-5 py-2.5 text-xs font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
-                borderColor: 'var(--accent)',
-                color: 'var(--accent)',
+                backgroundColor: 'var(--ink)',
+                color: 'var(--canvas)',
                 fontFamily: 'var(--font-mono)'
               }}
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Telegram Stars</span>
+              <Star className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Поставить звезду на GitHub</span>
               <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
             </a>
-          )}
 
-          {SUPPORT_CONFIG.bitcoinAddress && (
-            <button
-              type="button"
-              onClick={handleCopyBtc}
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b pb-1 text-xs transition-opacity hover:opacity-75 cursor-pointer"
-              style={{
-                borderColor: 'var(--hairline)',
-                color: 'var(--ink-muted)',
-                fontFamily: 'var(--font-mono)'
-              }}
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>BTC скопирован</span>
-                </>
+            {!SUPPORT_CONFIG.starsWorkerUrl && SUPPORT_CONFIG.telegramStarsUrl && (
+              <a
+                href={SUPPORT_CONFIG.telegramStarsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border px-5 py-2.5 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  borderColor: 'var(--accent)',
+                  color: 'var(--accent)',
+                  fontFamily: 'var(--font-mono)'
+                }}
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Telegram Stars</span>
+                <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
+              </a>
+            )}
+
+            {SUPPORT_CONFIG.bitcoinAddress && (
+              <button
+                type="button"
+                onClick={handleCopyBtc}
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b pb-1 text-xs transition-opacity hover:opacity-75 cursor-pointer"
+                style={{
+                  borderColor: 'var(--hairline)',
+                  color: 'var(--ink-muted)',
+                  fontFamily: 'var(--font-mono)'
+                }}
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>BTC скопирован</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Поддержать в BTC</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+
+          {SUPPORT_CONFIG.starsWorkerUrl && (
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                className="inline-flex items-center rounded-sm border p-1"
+                style={{
+                  borderColor: 'var(--hairline)',
+                  backgroundColor: 'var(--surface)'
+                }}
+              >
+                {STAR_PRESETS.map((amount) => {
+                  const active = selectedStars === amount;
+                  return (
+                    <button
+                      key={amount}
+                      type="button"
+                      onClick={() => {
+                        setSelectedStars(amount);
+                        setInvoiceUrl(null);
+                        setInvoiceError(null);
+                      }}
+                      className="shrink-0 whitespace-nowrap rounded-sm px-2.5 py-1 text-xs tabular-nums transition-colors cursor-pointer"
+                      style={{
+                        backgroundColor: active ? 'var(--ink)' : 'transparent',
+                        color: active ? 'var(--canvas)' : 'var(--ink-muted)',
+                        fontFamily: 'var(--font-mono)'
+                      }}
+                    >
+                      {amount} ★
+                    </button>
+                  );
+                })}
+              </div>
+
+              {invoiceUrl ? (
+                <a
+                  href={invoiceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80"
+                  style={{
+                    borderColor: 'var(--accent)',
+                    color: 'var(--accent)',
+                    fontFamily: 'var(--font-mono)'
+                  }}
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Оплатить {selectedStars} ★ в Telegram</span>
+                  <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
+                </a>
               ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Поддержать в BTC</span>
-                </>
+                <button
+                  type="button"
+                  disabled={isCreatingInvoice}
+                  onClick={handleCreateStarsInvoice}
+                  className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80 disabled:opacity-50 cursor-pointer"
+                  style={{
+                    borderColor: 'var(--accent)',
+                    color: 'var(--accent)',
+                    fontFamily: 'var(--font-mono)'
+                  }}
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {isCreatingInvoice
+                      ? 'Готовим счёт…'
+                      : `Подарить ${selectedStars} ★`}
+                  </span>
+                </button>
               )}
-            </button>
+
+              {invoiceError && (
+                <p
+                  className="w-full text-xs lg:text-right"
+                  style={{ color: 'var(--ink-muted)', fontFamily: 'var(--font-mono)' }}
+                >
+                  {invoiceError}
+                </p>
+              )}
+            </div>
           )}
         </div>
       </div>

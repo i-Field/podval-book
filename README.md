@@ -6,48 +6,47 @@
 
 **Читать онлайн:** https://i-field.github.io/podval-book/
 
-## Что внутри
+## Почему был белый экран и как починить за 20 секунд
 
-- Полный текст романа (5 частей, 10 глав + эпилог)
-- Два режима чтения: **«Свет монитора»** (тёмный) и **«Дневной свет»** (бумага)
-- Настройка размера шрифта, закладки и выписки цитат (сохраняются в браузере)
-- Ненавязчивый звуковой фон подвала (Web Audio API, выключен по умолчанию)
-- **Архив дела**: персонажи, реестр переводов и интерактивная схема городских узлов
-- Печать / сохранение в PDF и скачивание полной рукописи (`.md`)
+Сейчас GitHub Pages отдаёт сырой `index.html` из ветки `main` со строкой `<script type="module" src="/src/main.tsx">`, который браузер не умеет запускать без сборки Vite.
 
-## Как включить GitHub Pages (если был белый экран)
-
-Проект написан на React + Vite + TypeScript, поэтому GitHub Pages должен публиковать **собранную** папку `dist/`, а не исходники из `main`:
+Чтобы сайт заработал:
 
 1. Откройте репозиторий на GitHub → **Settings** → **Pages**.
-2. В разделе **Build and deployment → Source** выберите **GitHub Actions**.
-3. Сделайте любой push в ветку `main` (или вручную запустите workflow **Deploy to GitHub Pages** во вкладке **Actions**).
-4. Через минуту сайт откроется по адресу `https://i-field.github.io/podval-book/`.
+2. В разделе **Build and deployment → Source** переключите с *Deploy from a branch* на **GitHub Actions**.
+3. Перейдите во вкладку **Actions** → выберите **Deploy to GitHub Pages** → нажмите **Run workflow** (или просто сделайте любой `push` в `main`).
+4. Через минуту обновите https://i-field.github.io/podval-book/.
 
-В `vite.config.ts` уже выставлен `base: './'`, а все иллюстрации импортируются как модули, поэтому пути корректно работают на любом поддомене.
+В `vite.config.ts` уже стоит `base: './'`, а все иллюстрации импортируются как модули.
 
-## Как подключить донат звёздами (Telegram Stars)
+## Донаты в Telegram Stars (Cloudflare Worker + Бот)
 
-Поскольку GitHub Pages — это статический сайт без сервера, лучше всего сделать поддержку в два уровня:
+В папке [`cloudflare-worker/`](cloudflare-worker/) лежит готовый бесплатный обработчик для приёма **Telegram Stars (`XTR`)** без своего сервера:
 
-1. **Бесплатные звёзды на GitHub** — кнопка **«Поставить звезду на GitHub»** уже подключена и ведёт на этот репозиторий.
-2. **Платные Telegram Stars (⭐)** — откройте файл [`src/config/support.ts`](src/config/support.ts) и вставьте ссылку в поле `telegramStarsUrl`:
-   - ссылку на донат-пост в вашем Telegram-канале (где включены платные реакции / звёзды), **или**
-   - ссылку на вашего Telegram-бота с оплатой `XTR` (Telegram Stars), **или**
-   - ссылку на `@tribute` / Boosty.
+1. Создайте бота в **@BotFather** (`/newbot`) и сохраните `BOT_TOKEN`.
+2. Установите Cloudflare Wrangler и задеплойте воркер:
+   ```bash
+   cd cloudflare-worker
+   npx wrangler login
+   npx wrangler secret put BOT_TOKEN
+   npx wrangler secret put WEBHOOK_SECRET   # любая длинная случайная строка
+   npx wrangler deploy
+   ```
+3. Привяжите вебхук к боту (подставьте ваш токен, URL воркера и `WEBHOOK_SECRET`):
+   ```bash
+   curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
+     -H "Content-Type: application/json" \
+     -d '{"url":"https://<YOUR_WORKER>.workers.dev/webhook","secret_token":"<WEBHOOK_SECRET>"}'
+   ```
+4. Вставьте URL воркера в `starsWorkerUrl` в файле [`src/config/support.ts`](src/config/support.ts) (и при желании прямую ссылку на бота в `telegramStarsUrl`).
 
-   Как только поле `telegramStarsUrl` будет заполнено, кнопка **«Telegram Stars»** автоматически появится на обложке и в конце книги. Аналогично можно указать необязательный адрес `bitcoinAddress`.
+После этого на обложке и в конце книги автоматически появятся кнопки **10 / 25 / 50 / 100 ★**, которые создают официальный счёт Telegram Stars прямо из браузера, а сам бот принимает `/start` и `/donate`.
 
 ## Локальный запуск
 
 ```bash
 npm install
 npm run dev
-```
-
-Сборка для публикации:
-
-```bash
 npm run build
 ```
 
