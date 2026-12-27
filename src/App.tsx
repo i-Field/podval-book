@@ -12,14 +12,17 @@ import {
 } from './data/novel';
 import type { BookmarkItem } from './data/novel/types';
 import { useBunkerAmbience } from './hooks/useBunkerAmbience';
+import { useTelegramMiniApp } from './hooks/useTelegramMiniApp';
 import { SUPPORT_CONFIG } from './config/support';
+import { downloadEpub, downloadFb2 } from './utils/exporters';
 
 const STORAGE_KEYS = {
   chapter: 'podval_last_chapter',
   read: 'podval_read_chapters',
   bookmarks: 'podval_bookmarks',
   theme: 'podval_theme',
-  fontSize: 'podval_font_size'
+  fontSize: 'podval_font_size',
+  completedAt: 'podval_completed_at'
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -48,9 +51,13 @@ export default function App() {
   const [fontSize, setFontSize] = useState<number>(() =>
     readStorage<number>(STORAGE_KEYS.fontSize, 18)
   );
+  const [completedAt, setCompletedAt] = useState<string | null>(() =>
+    readStorage<string | null>(STORAGE_KEYS.completedAt, null)
+  );
   const [scrollProgress, setScrollProgress] = useState(0);
 
   const ambience = useBunkerAmbience();
+  const telegram = useTelegramMiniApp(isDark);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -177,10 +184,29 @@ export default function App() {
     URL.revokeObjectURL(url);
   }, []);
 
-  const handleNavigate = useCallback((view: AppView) => {
-    setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'auto' });
+  const handleMarkBookComplete = useCallback(() => {
+    const label = new Date().toLocaleDateString('ru-RU', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    setCompletedAt(label);
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.completedAt, JSON.stringify(label));
+    } catch {
+      // ignore
+    }
+    setReadChapterIds(ALL_CHAPTERS.map((c) => c.id));
   }, []);
+
+  const handleNavigate = useCallback(
+    (view: AppView) => {
+      telegram.hapticLight();
+      setActiveView(view);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [telegram]
+  );
 
   const hasProgress = readChapterIds.length > 0 || currentChapterId !== ALL_CHAPTERS[0].id;
   const lastChapter = getChapterById(currentChapterId);
@@ -204,6 +230,9 @@ export default function App() {
           onSelectChapter={handleSelectChapter}
           onOpenArchive={() => handleNavigate('archive')}
           onDownloadManuscript={handleDownloadManuscript}
+          onDownloadFb2={downloadFb2}
+          onDownloadEpub={downloadEpub}
+          onOpenTelegramUrl={telegram.openTelegramUrl}
           hasProgress={hasProgress}
           lastChapterTitle={lastChapter?.title}
         />
@@ -233,6 +262,12 @@ export default function App() {
           bookmarks={bookmarks}
           onToggleBookmark={handleToggleBookmark}
           onDownloadManuscript={handleDownloadManuscript}
+          onDownloadFb2={downloadFb2}
+          onDownloadEpub={downloadEpub}
+          completedAt={completedAt}
+          onMarkBookComplete={handleMarkBookComplete}
+          onOpenTelegramUrl={telegram.openTelegramUrl}
+          onHaptic={telegram.hapticLight}
         />
       )}
 
@@ -268,18 +303,40 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={handleDownloadManuscript}
+              onClick={downloadEpub}
               className="text-xs transition-opacity hover:opacity-75 cursor-pointer"
               style={{ color: 'var(--ink-muted)', fontFamily: 'var(--font-mono)' }}
             >
-              Скачать рукопись
+              EPUB
             </button>
+            <button
+              type="button"
+              onClick={downloadFb2}
+              className="text-xs transition-opacity hover:opacity-75 cursor-pointer"
+              style={{ color: 'var(--ink-muted)', fontFamily: 'var(--font-mono)' }}
+            >
+              FB2
+            </button>
+            <a
+              href={SUPPORT_CONFIG.telegramStarsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (telegram.openTelegramUrl(SUPPORT_CONFIG.telegramStarsUrl)) {
+                  e.preventDefault();
+                }
+              }}
+              className="text-xs transition-opacity hover:opacity-75"
+              style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}
+            >
+              Telegram ★
+            </a>
             <a
               href={SUPPORT_CONFIG.githubRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs transition-opacity hover:opacity-75"
-              style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}
+              style={{ color: 'var(--ink-muted)', fontFamily: 'var(--font-mono)' }}
             >
               GitHub ★
             </a>

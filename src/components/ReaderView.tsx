@@ -18,6 +18,7 @@ import {
 } from '../data/novel';
 import type { BookmarkItem, ContentBlock } from '../data/novel/types';
 import { SupportBlock } from './SupportBlock';
+import { GratitudeCard } from './GratitudeCard';
 
 interface ReaderViewProps {
   chapterId: string;
@@ -32,6 +33,12 @@ interface ReaderViewProps {
   bookmarks: BookmarkItem[];
   onToggleBookmark: (chapterId: string, chapterTitle: string, excerpt: string) => void;
   onDownloadManuscript: () => void;
+  onDownloadFb2: () => void;
+  onDownloadEpub: () => void;
+  completedAt: string | null;
+  onMarkBookComplete: () => void;
+  onOpenTelegramUrl?: (url: string) => boolean;
+  onHaptic?: () => void;
 }
 
 export function ReaderView({
@@ -46,7 +53,13 @@ export function ReaderView({
   onToggleAmbient,
   bookmarks,
   onToggleBookmark,
-  onDownloadManuscript
+  onDownloadManuscript,
+  onDownloadFb2,
+  onDownloadEpub,
+  completedAt,
+  onMarkBookComplete,
+  onOpenTelegramUrl,
+  onHaptic
 }: ReaderViewProps) {
   const [plateFailed, setPlateFailed] = useState(false);
 
@@ -584,21 +597,39 @@ export function ReaderView({
                 className="text-xs"
                 style={{ color: 'var(--ink-subtle)', fontFamily: 'var(--font-mono)' }}
               >
-                Конец книги
+                Скачать всю книгу
               </p>
-              <button
-                type="button"
-                onClick={onDownloadManuscript}
-                className="mt-2 inline-flex items-center gap-2 border-b pb-0.5 text-sm cursor-pointer"
-                style={{
-                  color: 'var(--accent)',
-                  borderColor: 'var(--accent)',
-                  fontFamily: 'var(--font-mono)'
-                }}
+              <div
+                className="mt-2 inline-flex flex-wrap items-center gap-3 text-xs sm:justify-end"
+                style={{ fontFamily: 'var(--font-mono)' }}
               >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Сохранить рукопись</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={onDownloadEpub}
+                  className="border-b pb-0.5 cursor-pointer"
+                  style={{ color: 'var(--accent)', borderColor: 'var(--accent)' }}
+                >
+                  EPUB
+                </button>
+                <span aria-hidden="true" style={{ color: 'var(--ink-subtle)' }}>·</span>
+                <button
+                  type="button"
+                  onClick={onDownloadFb2}
+                  className="border-b pb-0.5 cursor-pointer"
+                  style={{ color: 'var(--accent)', borderColor: 'var(--accent)' }}
+                >
+                  FB2
+                </button>
+                <span aria-hidden="true" style={{ color: 'var(--ink-subtle)' }}>·</span>
+                <button
+                  type="button"
+                  onClick={onDownloadManuscript}
+                  className="border-b pb-0.5 cursor-pointer"
+                  style={{ color: 'var(--ink-muted)', borderColor: 'var(--hairline)' }}
+                >
+                  MD
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -606,7 +637,12 @@ export function ReaderView({
 
       {!nextChapter && (
         <div className="no-print">
-          <SupportBlock compact />
+          <GratitudeCard
+            completedAt={completedAt}
+            onMarkComplete={onMarkBookComplete}
+            onHaptic={onHaptic}
+          />
+          <SupportBlock compact onOpenTelegramUrl={onOpenTelegramUrl} />
         </div>
       )}
     </main>

@@ -14,6 +14,9 @@ interface CoverViewProps {
   onSelectChapter: (chapterId: string) => void;
   onOpenArchive: () => void;
   onDownloadManuscript: () => void;
+  onDownloadFb2: () => void;
+  onDownloadEpub: () => void;
+  onOpenTelegramUrl?: (url: string) => boolean;
   hasProgress: boolean;
   lastChapterTitle?: string;
 }
@@ -23,6 +26,9 @@ export function CoverView({
   onSelectChapter,
   onOpenArchive,
   onDownloadManuscript,
+  onDownloadFb2,
+  onDownloadEpub,
+  onOpenTelegramUrl,
   hasProgress,
   lastChapterTitle
 }: CoverViewProps) {
@@ -98,19 +104,41 @@ export function CoverView({
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <button
-              type="button"
-              onClick={onDownloadManuscript}
-              className="inline-flex items-center gap-2 border-b pb-1 text-sm transition-colors cursor-pointer"
-              style={{
-                color: 'var(--ink-muted)',
-                borderColor: 'var(--hairline)',
-                fontFamily: 'var(--font-mono)'
-              }}
+            <div
+              className="inline-flex flex-wrap items-center gap-3 text-xs"
+              style={{ color: 'var(--ink-muted)', fontFamily: 'var(--font-mono)' }}
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Скачать рукопись (.md)</span>
-            </button>
+              <span className="inline-flex items-center gap-1.5" style={{ color: 'var(--ink-subtle)' }}>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Скачать:</span>
+              </span>
+              <button
+                type="button"
+                onClick={onDownloadEpub}
+                className="border-b pb-0.5 transition-opacity hover:opacity-75 cursor-pointer"
+                style={{ borderColor: 'var(--hairline)', color: 'var(--ink)' }}
+              >
+                EPUB
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={onDownloadFb2}
+                className="border-b pb-0.5 transition-opacity hover:opacity-75 cursor-pointer"
+                style={{ borderColor: 'var(--hairline)', color: 'var(--ink)' }}
+              >
+                FB2
+              </button>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={onDownloadManuscript}
+                className="border-b pb-0.5 transition-opacity hover:opacity-75 cursor-pointer"
+                style={{ borderColor: 'var(--hairline)', color: 'var(--ink-muted)' }}
+              >
+                MD
+              </button>
+            </div>
           </div>
         </div>
 
@@ -305,7 +333,7 @@ export function CoverView({
         </div>
       </section>
 
-      <SupportBlock />
+      <SupportBlock onOpenTelegramUrl={onOpenTelegramUrl} />
     </main>
   );
 }

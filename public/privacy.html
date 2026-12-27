@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Политика конфиденциальности — Подвал</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f1216;
+        --surface: #151920;
+        --ink: #e5e1d8;
+        --muted: #9aa1ad;
+        --line: rgba(229, 225, 216, 0.12);
+        --accent: #7da5cb;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.75;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 20px 80px;
+      }
+      h1 {
+        font-size: 32px;
+        font-weight: 500;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 20px;
+        font-weight: 500;
+        margin: 32px 0 8px;
+      }
+      p, li {
+        color: var(--muted);
+        font-size: 16px;
+      }
+      a {
+        color: var(--accent);
+      }
+      .meta {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 12px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 20px;
+        margin-bottom: 28px;
+      }
+      .back {
+        display: inline-block;
+        margin-top: 32px;
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 13px;
+        text-decoration: none;
+        border-bottom: 1px solid var(--accent);
+        padding-bottom: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Политика конфиденциальности</h1>
+      <p class="meta">«Подвал, или Как управлять городом, не выходя из бункера» · @podval_book_bot · 2026</p>
+
+      <h2>1. Данные в браузере и Mini App</h2>
+      <p>
+        Книга не требует регистрации и не использует рекламные трекеры или аналитику.
+        Прогресс чтения, закладки, выписки цитат, размер шрифта и выбранная тема
+        сохраняются исключительно локально на вашем устройстве (в <code>localStorage</code> браузера).
+      </p>
+
+      <h2>2. Работа Telegram-бота</h2>
+      <p>
+        Бот <code>@podval_book_bot</code> обрабатывает только команды, которые вы
+        ему отправляете (<code>/start</code>, <code>/book</code>, <code>/donate</code>, <code>/btc</code>),
+        а также нажатия на кнопки меню. Сообщения и личные данные не сохраняются в базе данных
+        и не передаются третьим лицам.
+      </p>
+
+      <h2>3. Платежи Telegram Stars и Bitcoin</h2>
+      <ul>
+        <li>
+          Добровольные пожертвования через <strong>Telegram Stars (XTR)</strong>
+          проводятся целиком на стороне Telegram. Бот получает только уведомление об
+          успешном платеже, чтобы поблагодарить вас и сообщить автору о сумме доната.
+        </li>
+        <li>
+          Переводы в сети <strong>Bitcoin (BTC)</strong> выполняются напрямую между
+          кошельками. Сайт и бот не запрашивают seed-фразы, приватные ключи или
+          персональные платёжные данные.
+        </li>
+      </ul>
+
+      <h2>4. Контакты</h2>
+      <p>
+        Вопросы по изданию и боту можно направить через репозиторий:
+        <a href="https://github.com/i-field/podval-book" target="_blank" rel="noopener noreferrer">
+          github.com/i-field/podval-book
+        </a>.
+      </p>
+
+      <a class="back" href="./">← Вернуться к книге</a>
+    </main>
+  </body>
+</html>

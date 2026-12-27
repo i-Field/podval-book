@@ -4,22 +4,35 @@ import { SUPPORT_CONFIG } from '../config/support';
 
 interface SupportBlockProps {
   compact?: boolean;
+  onOpenTelegramUrl?: (url: string) => boolean;
 }
 
 const STAR_PRESETS = [10, 25, 50, 100];
 
-export function SupportBlock({ compact = false }: SupportBlockProps) {
+export function SupportBlock({ compact = false, onOpenTelegramUrl }: SupportBlockProps) {
   const [copied, setCopied] = useState(false);
   const [selectedStars, setSelectedStars] = useState<number>(25);
   const [isCreatingInvoice, setIsCreatingInvoice] = useState(false);
   const [invoiceError, setInvoiceError] = useState<string | null>(null);
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
+  const [thanked, setThanked] = useState(false);
 
   const handleCopyBtc = () => {
     if (!SUPPORT_CONFIG.bitcoinAddress) return;
     navigator.clipboard?.writeText(SUPPORT_CONFIG.bitcoinAddress).catch(() => {});
     setCopied(true);
+    setThanked(true);
     window.setTimeout(() => setCopied(false), 2200);
+  };
+
+  const handleTelegramLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    url: string
+  ) => {
+    setThanked(true);
+    if (onOpenTelegramUrl && onOpenTelegramUrl(url)) {
+      e.preventDefault();
+    }
   };
 
   const handleCreateStarsInvoice = async () => {
@@ -36,7 +49,11 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
         body: JSON.stringify({ amount: selectedStars }),
       });
       const data = (await res.json()) as { invoiceUrl?: string; error?: string };
-      if (!res.ok || !data.invoiceUrl) {
+      if (
+        !res.ok ||
+        typeof data.invoiceUrl !== 'string' ||
+        !data.invoiceUrl.startsWith('https://t.me/')
+      ) {
         throw new Error(data.error || 'Не удалось создать счёт.');
       }
       setInvoiceUrl(data.invoiceUrl);
@@ -51,7 +68,7 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
 
   return (
     <section
-      className={compact ? 'mt-16 border-t pt-10' : 'mt-20 border-t pt-12'}
+      className={compact ? 'mt-12 border-t pt-10' : 'mt-20 border-t pt-12'}
       style={{ borderColor: 'var(--hairline)' }}
     >
       <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-start">
@@ -75,6 +92,14 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
             Можно поставить звезду на GitHub, отправить Telegram Stars или
             пополнить холодный кошелёк автора напрямую — как в самой книге.
           </p>
+          {thanked && (
+            <p
+              className="mt-3 font-[var(--font-serif)] text-xs italic"
+              style={{ color: 'var(--accent)' }}
+            >
+              Спасибо, что заглянули поддержать книгу — в подвале стало чуть светлее.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col gap-4 lg:items-end">
@@ -83,6 +108,7 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
               href={SUPPORT_CONFIG.githubRepoUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => setThanked(true)}
               className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm px-5 py-2.5 text-xs font-medium transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--ink)',
@@ -95,11 +121,14 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
               <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
             </a>
 
-            {!SUPPORT_CONFIG.starsWorkerUrl && SUPPORT_CONFIG.telegramStarsUrl && (
+            {SUPPORT_CONFIG.telegramStarsUrl && (
               <a
                 href={SUPPORT_CONFIG.telegramStarsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) =>
+                  handleTelegramLinkClick(e, SUPPORT_CONFIG.telegramStarsUrl)
+                }
                 className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border px-5 py-2.5 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   borderColor: 'var(--accent)',
@@ -108,7 +137,7 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
                 }}
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Telegram Stars</span>
+                <span>@podval_book_bot ★</span>
                 <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
               </a>
             )}
@@ -152,6 +181,7 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
                   href={invoiceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => handleTelegramLinkClick(e, invoiceUrl)}
                   className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-sm border px-4 py-2 text-xs font-medium transition-opacity hover:opacity-80"
                   style={{
                     borderColor: 'var(--accent)',
@@ -248,6 +278,7 @@ export function SupportBlock({ compact = false }: SupportBlockProps) {
 
             <a
               href={`bitcoin:${SUPPORT_CONFIG.bitcoinAddress}`}
+              onClick={() => setThanked(true)}
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b pb-1 text-xs transition-opacity hover:opacity-75"
               style={{
                 borderColor: 'var(--accent)',
