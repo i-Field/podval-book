@@ -17,6 +17,7 @@ import {
   getPartById
 } from '../data/novel';
 import type { BookmarkItem, ContentBlock } from '../data/novel/types';
+import { SupportBlock } from './SupportBlock';
 
 interface ReaderViewProps {
   chapterId: string;
@@ -602,6 +603,12 @@ export function ReaderView({
           )}
         </div>
       </footer>
+
+      {!nextChapter && (
+        <div className="no-print">
+          <SupportBlock compact />
+        </div>
+      )}
     </main>
   );
 }

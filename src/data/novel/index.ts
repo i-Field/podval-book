@@ -4,6 +4,11 @@ import { PART_TWO_CHAPTERS } from './part2';
 import { PART_THREE_CHAPTERS } from './part3';
 import { PART_FOUR_CHAPTERS } from './part4';
 import { PART_FIVE_CHAPTERS } from './part5';
+import coverImage from '../../assets/images/cover_bunker_monitors_1798363922648.jpg';
+import platePartOne from '../../assets/images/plate_part_one_concrete_1798363922254.jpg';
+import platePartTwo from '../../assets/images/plate_part_two_city_rain_1798363923376.jpg';
+import platePartThree from '../../assets/images/plate_part_three_legend_1798363924402.jpg';
+import platePartFive from '../../assets/images/plate_part_five_exit_1798363924720.jpg';
 
 export const BOOK_META = {
   title: 'Подвал',
@@ -16,7 +21,7 @@ export const BOOK_META = {
     '«Я не выходил из подвала. Я выходил из себя. А потом понял, что это одно и то же».',
   logline:
     'Человек, который десять лет не выходит из подвала, решает управлять городом через сеть, биткоины и нанятых людей. Но чем больше он платит, собирает компромат и строит легенды, тем быстрее реальность перестаёт отличаться от его фантазий.',
-  coverImage: '/src/assets/images/cover_bunker_monitors_1798363922648.jpg'
+  coverImage
 };
 
 export const BOOK_PARTS: BookPart[] = [
@@ -25,7 +30,7 @@ export const BOOK_PARTS: BookPart[] = [
     roman: 'Часть I',
     title: 'Подвал',
     subtitle: 'Как он туда попал. Что взял с собой. Как настроил сеть.',
-    plateImage: '/src/assets/images/plate_part_one_concrete_1798363922254.jpg',
+    plateImage: platePartOne,
     plateCaption: 'Илл. 1 — Бетонный цоколь и герметичная дверь. Овражная, 14.'
   },
   {
@@ -33,7 +38,7 @@ export const BOOK_PARTS: BookPart[] = [
     roman: 'Часть II',
     title: 'Аванс',
     subtitle: 'Первые нанятые. Первые доступы. Первые иллюзии.',
-    plateImage: '/src/assets/images/plate_part_two_city_rain_1798363923376.jpg',
+    plateImage: platePartTwo,
     plateCaption: 'Илл. 2 — Вечерний двор через решётку вентиляционной отдушины.'
   },
   {
@@ -41,7 +46,7 @@ export const BOOK_PARTS: BookPart[] = [
     roman: 'Часть III',
     title: 'Сосед',
     subtitle: 'Легенда, которая начинает жить своей жизнью.',
-    plateImage: '/src/assets/images/plate_part_three_legend_1798363924402.jpg',
+    plateImage: platePartThree,
     plateCaption: 'Илл. 3 — Сейф, карта города и следы, оставленные по средам.'
   },
   {
@@ -57,7 +62,7 @@ export const BOOK_PARTS: BookPart[] = [
     roman: 'Часть V',
     title: 'Выход',
     subtitle: 'Он выходит. И понимает, что реальность сложнее монитора.',
-    plateImage: '/src/assets/images/plate_part_five_exit_1798363924720.jpg',
+    plateImage: platePartFive,
     plateCaption: 'Илл. 4 — Порог после десяти лет тишины.'
   }
 ];

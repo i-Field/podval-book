@@ -12,6 +12,7 @@ import {
 } from './data/novel';
 import type { BookmarkItem } from './data/novel/types';
 import { useBunkerAmbience } from './hooks/useBunkerAmbience';
+import { SUPPORT_CONFIG } from './config/support';
 
 const STORAGE_KEYS = {
   chapter: 'podval_last_chapter',
@@ -273,6 +274,15 @@ export default function App() {
             >
               Скачать рукопись
             </button>
+            <a
+              href={SUPPORT_CONFIG.githubRepoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs transition-opacity hover:opacity-75"
+              style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}
+            >
+              GitHub ★
+            </a>
           </div>
         </div>
       </footer>

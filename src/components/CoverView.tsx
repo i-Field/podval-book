@@ -7,6 +7,7 @@ import {
   TOTAL_READ_MINUTES,
   getChaptersByPart
 } from '../data/novel';
+import { SupportBlock } from './SupportBlock';
 
 interface CoverViewProps {
   onStartReading: () => void;
@@ -303,6 +304,8 @@ export function CoverView({
           })}
         </div>
       </section>
+
+      <SupportBlock />
     </main>
   );
 }
